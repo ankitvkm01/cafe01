@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monsoon Bean Coffee</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky nav, hero with a live cup builder, filterable menu, booking + hours, slide-in cart */
+:root{--bg:#eef2ec;--surface:#fff;--fg:#14291f;--muted:#53675c;--line:#cfdbd1;--accent:#f2a81d;--on-accent:#1f1600;--deep:#123c2c;--on-deep:#eaf4ec;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1712;--surface:#14241c;--fg:#e6f0e9;--muted:#9db3a6;--line:#294136;--deep:#1b4a37;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1712;--surface:#14241c;--fg:#e6f0e9;--muted:#9db3a6;--line:#294136;--deep:#1b4a37;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:800}
+h2{font-size:clamp(1.7rem,4vw,2.4rem)}
+h3{font-size:1.2rem}
+p{margin:0}
+.wrap{max-width:1040px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.logo{font:800 1.15rem var(--display);margin-right:auto}
+nav a{color:var(--fg);text-decoration:none;font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 16px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section{padding-block:56px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.hero>*{min-width:0}
+.hero p{color:var(--muted);margin:18px 0 24px;max-width:46ch;font-size:1.08rem}
+.builder{background:var(--deep);color:var(--on-deep);border-radius:24px;padding:24px;display:grid;gap:16px}
+.cupbox{height:210px;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.cup{width:140px;height:150px;border:5px solid var(--on-deep);border-top:0;border-radius:0 0 44px 44px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.cup.l{height:175px}.cup.s{height:125px}
+.cup i{display:block;height:0;transition:height .5s}
+#esp{background:#4a2512}#milk{background:#c89a6c}#foam{background:#f6ead8}
+.handle{position:absolute;left:calc(50% + 68px);bottom:40px;width:38px;height:56px;border:5px solid var(--on-deep);border-left:0;border-radius:0 30px 30px 0}
+.steam{position:absolute;top:0;display:flex;gap:18px}
+.steam b{width:5px;height:30px;border-radius:5px;background:var(--on-deep);opacity:.35;animation:rise 2.4s ease-in-out infinite}
+.steam b:nth-child(2){animation-delay:.6s}.steam b:nth-child(3){animation-delay:1.2s}
+@keyframes rise{50%{transform:translateY(-8px) skewX(14deg);opacity:.1}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.builder button{background:transparent;color:var(--on-deep);border-color:#ffffff55}
+.builder button[aria-pressed="true"],.filters button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.builder .primary{background:var(--accent);color:var(--on-accent)}
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 1.5rem var(--display)}
+.total button{font:700 1rem var(--body)}
+.filters{margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.item p{color:var(--muted);flex:1}
+.price{font:600 1.15rem var(--display);font-variant-numeric:tabular-nums}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.two>*{min-width:0}
+form{display:grid;gap:12px;margin-top:18px}
+label{display:grid;gap:4px;font-weight:500}
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+#msg{min-height:1.5em;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+td{padding:10px 0;border-bottom:1px solid var(--line)}
+td+td{text-align:right}
+tr.today{font-weight:700}
+#open{margin-top:8px;color:var(--muted)}
+footer{background:var(--deep);color:var(--on-deep);padding-block:28px}
+aside{position:fixed;top:0;bottom:0;right:0;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:20;display:flex;flex-direction:column;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) 18px}
+#lines{flex:1;overflow:auto}
+.line{display:grid;gap:6px;padding-block:12px;border-bottom:1px solid var(--line)}
+.line button{padding:2px 12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:15;max-width:90%}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}section{padding-block:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* professional photo layout */
+button{border-radius:8px}
+.banner{position:relative;background:#1b130d;color:#fff;isolation:isolate}
+.banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d,#0005);z-index:-1}
+.banner .wrap{padding-block:clamp(72px,13vw,150px)}
+.banner p{max-width:46ch;margin:18px 0 26px;font-size:1.15rem}
+.banner h1{max-width:14ch}
+.banner button:not(.primary){background:transparent;color:#fff;border-color:#fff9}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+figure{margin:0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--line)}
+figcaption{padding:16px;display:grid;gap:6px}
+.space img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}
+.space{align-items:center}.space p{margin-top:14px;color:var(--muted)}
+.credits{font-size:.85rem;margin-top:8px;opacity:.8}.credits a{color:inherit}
+@media(max-width:760px){.cards{grid-template-columns:1fr}figure img{aspect-ratio:4/3}}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<header><nav class="wrap">
+  <span class="logo">Monsoon Bean</span>
+  <a href="#menu">Menu</a><a href="#visit">Visit</a>
+  <button class="primary" id="cartBtn">Cart (<span id="count">0</span>)</button>
+</nav></header>
+
+<div class="banner"><img src="https://images.unsplash.com/photo-1778142375628-73010ebde16a?fm=jpg&q=75&w=1920&auto=format&fit=crop" alt="Modern café interior with artwork and seating">
+<div class="wrap"><h1>Coffee worth slowing down for.</h1><p>South Indian beans, roasted in small batches and brewed to order.</p>
+<div class="row"><button class="primary" data-go="menu">See the menu</button><button data-go="visit">Book a table</button></div></div></div>
+
+<main class="wrap">
+<section><h2>House favourites</h2><div class="cards">
+<figure><img loading="lazy" src="https://images.unsplash.com/photo-1758205080124-22eb24e78b66?fm=jpg&q=75&w=800&auto=format&fit=crop" alt="Latte with foam art on a table"><figcaption><h3>Café Latte</h3><span class="price">₹190</span></figcaption></figure>
+<figure><img loading="lazy" src="https://images.unsplash.com/photo-1531835207745-506a1bc035d8?fm=jpg&q=75&w=800&auto=format&fit=crop" alt="Glass of iced coffee on stone"><figcaption><h3>Cold Brew</h3><span class="price">₹220</span></figcaption></figure>
+<figure><img loading="lazy" src="https://images.unsplash.com/photo-1725545901708-27d59e5c4226?fm=jpg&q=75&w=800&auto=format&fit=crop" alt="Croissant on a plate with butter and a knife"><figcaption><h3>Butter Croissant</h3><span class="price">₹160</span></figcaption></figure>
+</div></section>
+<section class="hero">
+  <div><h2>Make it yours</h2><p>Pick your drink, size and extras. The price updates as you go.</p></div>
+  <div class="builder">
+    <h3>Build your cup</h3>
+    <div class="cupbox" aria-hidden="true"><div class="steam"><b></b><b></b><b></b></div><div class="cup" id="cup"><i id="esp"></i><i id="milk"></i><i id="foam"></i></div><div class="handle"></div></div>
+    <div class="row" data-opt="drink"></div>
+    <div class="row" data-opt="size"></div>
+    <div class="row"><button id="shot" aria-pressed="false">Extra shot +₹40</button><button id="oat" aria-pressed="false">Oat milk +₹60</button></div>
+    <div class="total"><span id="bPrice"></span><button class="primary" id="bAdd">Add to cart</button></div>
+  </div>
+</section>
+
+<section id="menu">
+  <h2>Menu</h2>
+  <div class="row filters" id="filters"></div>
+  <input id="search" type="search" placeholder="Search the menu" aria-label="Search the menu">
+  <div class="grid" id="grid" style="margin-top:16px"></div>
+</section>
+
+<section class="two space"><img loading="lazy" src="https://images.unsplash.com/photo-1768608082926-68f1811cfd1a?fm=jpg&q=75&w=1000&auto=format&fit=crop" alt="Café interior with display cases and seating"><div><h2>A place to stay a while</h2><p>Meet a friend, finish some work, or sit with a book and a hot cup.</p></div></section>
+
+<section id="visit" class="two">
+  <div>
+    <h2>Book a table</h2>
+    <form id="form" novalidate>
+      <label>Name<input id="name" autocomplete="name"></label>
+      <label>Phone (10 digits)<input id="phone" inputmode="numeric" autocomplete="tel"></label>
+      <label>Date<input id="date" type="date"></label>
+      <label>Time<input id="time" type="time" min="08:00" max="21:30"></label>
+      <label>Guests<select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <button class="primary" type="submit">Check booking</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </div>
+  <div>
+    <h2>Opening hours</h2>
+    <p id="open"></p>
+    <table id="hours"></table>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Monsoon Bean is a sample coffee shop. Orders and bookings on this page are a demo and are not sent anywhere.<p class="credits">Photos on Unsplash: <a href="https://unsplash.com/photos/modern-cafe-interior-with-artwork-and-seating-6lpikFFzyd4" target="_blank" rel="noopener">Aleksandra Dementeva</a>, <a href="https://unsplash.com/photos/interior-of-a-cafe-with-display-cases-and-seating-MdShHq19Q3g" target="_blank" rel="noopener">Haberdoedas</a>, <a href="https://unsplash.com/photos/a-latte-with-intricate-foam-art-sits-on-a-table-L5CPkFLWnWM" target="_blank" rel="noopener">Esra Afşar</a>, <a href="https://unsplash.com/photos/_Wm6mhXO9rk" target="_blank" rel="noopener">Nathan Dumlao</a>, <a href="https://unsplash.com/photos/a-croissant-on-a-plate-with-butter-and-a-knife-fc8y5qpBKWQ" target="_blank" rel="noopener">Hannah Fleming</a></p></div></footer>
+
+<aside id="cart" hidden aria-label="Your cart">
+  <div class="between"><h2>Your cart</h2><button id="close">Close</button></div>
+  <div id="lines"></div>
+  <div class="between price"><span>Total</span><span id="sum"></span></div>
+  <button class="primary" id="order">Place demo order</button>
+</aside>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id), rs=n=>"₹"+n;
+const MENU=[
+ ["Filter Kaapi","Hot","Chicory blend, frothed the traditional way.",90],
+ ["Cappuccino","Hot","Double espresso with thick milk foam.",180],
+ ["Café Latte","Hot","Smooth espresso with plenty of steamed milk.",190],
+ ["Cold Brew","Cold","Steeped 18 hours, served over ice.",220],
+ ["Iced Mocha","Cold","Espresso, cocoa and chilled milk.",240],
+ ["Jaggery Frappé","Cold","Blended coffee sweetened with jaggery.",250],
+ ["Butter Croissant","Food","Flaky and baked each morning.",160],
+ ["Banana Bread","Food","Thick slice with walnuts.",140],
+ ["Paneer Sandwich","Food","Grilled, with mint chutney.",210]];
+const DRINKS={Espresso:{p:130,l:[45,0,5]},Latte:{p:190,l:[22,60,10]},Cappuccino:{p:180,l:[28,30,35]}};
+const SIZES={Small:-20,Regular:0,Large:50};
+const pick={drink:"Latte",size:"Regular",shot:false,oat:false};
+let cart={};
+try{const s=JSON.parse(localStorage.getItem("mb-cart"));if(s&&typeof s==="object")cart=s}catch(e){}
+
+function btn(text,on,fn){const b=document.createElement("button");b.type="button";b.textContent=text;if(on!==null)b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
+
+function builder(){
+  for(const [key,set] of [["drink",DRINKS],["size",SIZES]]){
+    const row=document.querySelector(`[data-opt=${key}]`);
+    row.replaceChildren(...Object.keys(set).map(n=>btn(n,pick[key]===n,()=>{pick[key]=n;builder()})));
+  }
+  $("shot").setAttribute("aria-pressed",pick.shot);$("oat").setAttribute("aria-pressed",pick.oat);
+  const [e,m,f]=DRINKS[pick.drink].l;
+  $("esp").style.height=e+(pick.shot?12:0)+"%";$("milk").style.height=m+"%";$("foam").style.height=f+"%";
+  $("milk").style.background=pick.oat?"#d8b987":"";
+  $("cup").className="cup "+({Small:"s",Large:"l"}[pick.size]||"");
+  $("bPrice").textContent=rs(price());
+}
+const price=()=>DRINKS[pick.drink].p+SIZES[pick.size]+(pick.shot?40:0)+(pick.oat?60:0);
+$("shot").onclick=()=>{pick.shot=!pick.shot;builder()};
+$("oat").onclick=()=>{pick.oat=!pick.oat;builder()};
+$("bAdd").onclick=()=>add(`${pick.size} ${pick.drink}${pick.shot?", extra shot":""}${pick.oat?", oat milk":""}`,price());
+
+let cat="All";
+function menu(){
+  $("filters").replaceChildren(...["All","Hot","Cold","Food"].map(c=>btn(c,cat===c,()=>{cat=c;menu()})));
+  const q=$("search").value.trim().toLowerCase();
+  const list=MENU.filter(([n,c,d])=>(cat==="All"||c===cat)&&(n+" "+d).toLowerCase().includes(q));
+  $("grid").replaceChildren(...list.map(([n,c,d,p])=>{
+    const el=document.createElement("article");el.className="item";
+    el.innerHTML=`<h3>${n}</h3><p>${d}</p><div class="between"><span class="price">${rs(p)}</span></div>`;
+    el.lastChild.append(btn("Add",null,()=>add(n,p)));return el}));
+  if(!list.length)$("grid").textContent="Nothing matches. Try another word or choose All.";
+}
+$("search").oninput=menu;
+
+let timer;
+function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,2500)}
+function add(n,p){cart[n]={p,q:(cart[n]?.q||0)+1};draw();toast(n+" added to cart")}
+function change(n,d){cart[n].q+=d;if(cart[n].q<1)delete cart[n];draw()}
+function draw(){
+  const rows=Object.entries(cart);
+  $("count").textContent=rows.reduce((a,[,v])=>a+v.q,0);
+  $("sum").textContent=rs(rows.reduce((a,[,v])=>a+v.p*v.q,0));
+  $("order").disabled=!rows.length;
+  $("lines").replaceChildren(...rows.map(([n,v])=>{
+    const el=document.createElement("div");el.className="line";
+    const t=document.createElement("strong");t.textContent=n;
+    const r=document.createElement("div");r.className="row";
+    r.append(btn("−",null,()=>change(n,-1)),String(v.q),btn("+",null,()=>change(n,1)),` × ${rs(v.p)}`);
+    el.append(t,r);return el}));
+  if(!rows.length)$("lines").textContent="Your cart is empty. Add a drink from the menu.";
+  try{localStorage.setItem("mb-cart",JSON.stringify(cart))}catch(e){}
+}
+$("cartBtn").onclick=()=>{$("cart").hidden=false;$("close").focus()};
+$("close").onclick=()=>{$("cart").hidden=true;$("cartBtn").focus()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cart").hidden=true});
+$("order").onclick=()=>{cart={};draw();$("cart").hidden=true;toast("Demo order placed. Nothing was sent.")};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView());
+
+const pad=n=>String(n).padStart(2,"0");
+const day=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+$("date").min=day(new Date());
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("name").value.trim(),phone=$("phone").value.replace(/\D/g,""),d=$("date").value,t=$("time").value;
+  let err="";
+  if(!name)err="Enter your name.";
+  else if(phone.length!==10)err="Enter a 10-digit phone number.";
+  else if(!d||d<day(new Date()))err="Choose today or a later date.";
+  else if(!t||t<"08:00"||t>"21:30")err="Choose a time from 8:00 am to 9:30 pm.";
+  else if(new Date(d+"T"+t)<new Date())err="That time has passed. Choose a later one.";
+  $("msg").textContent=err||`Looks good, ${name}: ${$("guests").value} guest(s) on ${d} at ${t}. This is a demo, so no table is reserved.`;
+};
+
+const today=new Date().getDay();
+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].forEach((n,i)=>{
+  const r=$("hours").insertRow();if(i===today)r.className="today";
+  r.insertCell().textContent=n;r.insertCell().textContent="8 am – 10 pm";
+});
+const h=new Date().getHours();
+$("open").textContent=h>=8&&h<22?"Open now, until 10 pm.":"Closed now. We open at 8 am.";
+
+builder();menu();draw();
+</script>
+</body>
+</html>
